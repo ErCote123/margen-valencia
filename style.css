@@ -29,7 +29,8 @@ h1 { font-family: Georgia, serif; font-weight: 500; font-size: clamp(2.35rem, 7v
 .lede { color: var(--muted); max-width: 49ch; }
 .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 21px; }
 button, input, select { font: inherit; }
-button { cursor: pointer; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 9px; padding: 8px 13px; font-size: .88rem; font-weight: 650; min-height: 41px; }
+button, .button { cursor: pointer; color: var(--ink); background: var(--white); border: 1px solid var(--line); border-radius: 9px; padding: 8px 13px; font-size: .88rem; font-weight: 650; min-height: 41px; }
+.button { display: inline-flex; align-items: center; text-decoration: none; }
 button:hover:enabled { border-color: var(--green); }
 button:disabled { opacity: .52; cursor: default; }
 .primary { background: var(--green); color: white; border-color: var(--green); }
@@ -39,6 +40,11 @@ button:disabled { opacity: .52; cursor: default; }
 .guide li + li { margin-top: 6px; }
 .guide a { font-size: .88rem; font-weight: 700; }
 .board { background: var(--white); border: 1px solid var(--line); border-radius: 17px; overflow: hidden; }
+.auto-board { margin-bottom: 22px; scroll-margin-top: 12px; }
+.auto-help { padding-top: 10px; }
+.auto-filters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.auto-filters label:first-child { grid-column: auto; }
+.manual-actions { display: flex; gap: 7px; flex-wrap: wrap; }
 .metrics { display: grid; grid-template-columns: repeat(3, 1fr); background: #edf2e8; border-bottom: 1px solid var(--line); }
 .metrics div { padding: 15px 20px; }
 .metrics div + div { border-left: 1px solid var(--line); }
@@ -86,6 +92,7 @@ dialog::backdrop { background: #152b23a8; }
   .guide { padding: 16px; }
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .filters label:first-child { grid-column: 1 / -1; }
+  .auto-filters label:first-child { grid-column: auto; }
   .metrics div { padding: 11px 8px; }
   .metrics span { font-size: .61rem; letter-spacing: .045em; display: block; }
 }

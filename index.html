@@ -7,6 +7,7 @@
   <title>Margen Valencia · Comparador de reventa</title>
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
+  <script src="automatico.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -18,17 +19,29 @@
         <p class="eyebrow">COMPARADOR DE REVENTA</p>
         <h1>Encuentra margen<br>en cada oferta.</h1>
         <p class="lede">Compara productos no perecederos de grandes superficies de Valencia con Amazon España y calcula qué te queda por venta.</p>
-        <div class="actions"><button id="add" class="primary">＋ Añadir oferta</button><button id="import">Importar CSV</button></div>
+        <div class="actions"><a class="button primary" href="#automatico">Ver búsqueda automática ↓</a></div>
       </div>
       <aside class="guide">
         <h2>Antes de comprar</h2>
         <ol>
           <li>Comprueba el EAN, la variante y las unidades del pack.</li>
-          <li>Apunta el precio de la tienda y el de Amazon.es el mismo día.</li>
+          <li>Comprueba el precio final y la disponibilidad para tu dirección.</li>
           <li>Consulta las tarifas y verifica que tu cuenta puede vender ese ASIN.</li>
         </ol>
         <a href="https://sellercentral.amazon.es/hz/fba/profitabilitycalculator/index?lang=es_ES" target="_blank" rel="noopener noreferrer">Calculadora de Amazon ↗</a>
       </aside>
+    </section>
+    <section class="board auto-board" id="automatico" aria-labelledby="auto-title">
+      <div class="board-head"><div><h2 id="auto-title">Juguetes encontrados automáticamente</h2><p id="auto-status" role="status">Comprobando acceso a la búsqueda…</p></div></div>
+      <div class="filters auto-filters">
+        <label>Beneficio mín. (€)<input id="auto-min" type="number" step="0.01" value="3"></label>
+        <label>Margen mín. (%)<input id="auto-margin" type="number" step="0.1" value="10"></label>
+        <label>ROI mín. (%)<input id="auto-roi" type="number" step="0.1" value="0"></label>
+        <label>Comisión estimada (%)<input id="auto-fee" type="number" min="0" max="100" step="0.1" value="15"></label>
+        <label>Otros costes por venta (€)<input id="auto-extra" type="number" min="0" step="0.01" value="5"></label>
+      </div>
+      <p class="filter-help auto-help">Carrefour online para el CP 46001 de Valencia → Amazon.es. Ajusta la comisión y los costes de preparación, logística y venta. El permiso de tu cuenta se verifica en Seller Central.</p>
+      <div id="auto-results"></div>
     </section>
     <section class="board" aria-labelledby="board-title">
       <div class="metrics">
@@ -38,7 +51,7 @@
       </div>
       <div class="board-head">
         <div><h2 id="board-title">Tus comparaciones</h2><p id="feed-status">Carga manual o CSV · Precios guardados en este navegador</p></div>
-        <button id="export" disabled>Exportar CSV</button>
+        <div class="manual-actions"><button id="add">＋ Añadir oferta</button><button id="import">Importar CSV</button><button id="export" disabled>Exportar CSV</button></div>
       </div>
       <div class="filters">
         <label>Buscar<input id="search" type="search" placeholder="Producto, tienda, EAN o ASIN"></label>
