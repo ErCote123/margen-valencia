@@ -69,7 +69,10 @@
       status.textContent = "Abre el enlace privado del escáner para ver sus resultados.";
       return;
     }
-    const response = await fetch("./ofertas.json", { cache: "no-store" });
+    const response = await fetch(
+      "https://raw.githubusercontent.com/ErCote123/margen-valencia/resultados/ofertas.json",
+      { cache: "no-store", credentials: "omit" },
+    );
     if (response.status === 404) {
       status.textContent = "El primer escaneo aún no ha publicado resultados.";
       return;
