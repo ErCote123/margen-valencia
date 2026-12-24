@@ -24,33 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Recuperar la última lectura
-        if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Recupera el acceso')
-        id: recuperar
-        env:
-          OLD_ACCESS: ${{ secrets.FEED_ACCESS }}
-          FEED_ACCESS: ${{ secrets.MARGEN_FEED_ACCESS }}
-        run: |
-          git fetch origin resultados
-          git show FETCH_HEAD:ofertas.json > "$RUNNER_TEMP/anterior.json"
-          if node --input-type=module <<'JS'
-          import { createDecipheriv } from 'node:crypto';
-          import { readFile, writeFile } from 'node:fs/promises';
-          import { encryptFeed } from './scan.mjs';
-          const { OLD_ACCESS, FEED_ACCESS, RUNNER_TEMP } = process.env;
-          const { iv, data } = JSON.parse(await readFile(RUNNER_TEMP + '/anterior.json', 'utf8'));
-          const encrypted = Buffer.from(data, 'base64');
-          const decipher = createDecipheriv('aes-256-gcm', Buffer.from(OLD_ACCESS, 'hex'), Buffer.from(iv, 'base64'));
-          decipher.setAuthTag(encrypted.subarray(-16));
-          const feed = JSON.parse(Buffer.concat([decipher.update(encrypted.subarray(0, -16)), decipher.final()]));
-          await writeFile(RUNNER_TEMP + '/ofertas.json', JSON.stringify(encryptFeed(feed, FEED_ACCESS)));
-          console.log('Comparaciones recuperadas:', feed.ofertas.length);
-          JS
-          then
-            echo 'reutilizado=true' >> "$GITHUB_OUTPUT"
-          fi
       - name: Buscar ofertas y proteger los resultados
-        if: steps.recuperar.outputs.reutilizado != 'true'
         env:
           REEF_API_KEY: ${{ secrets.REEF_API_KEY }}
           FEED_ACCESS: ${{ secrets.MARGEN_FEED_ACCESS }}
