@@ -96,3 +96,21 @@ dialog::backdrop { background: #152b23a8; }
   .metrics div { padding: 11px 8px; }
   .metrics span { font-size: .61rem; letter-spacing: .045em; display: block; }
 }
+.controls, .filter-options { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; padding: 0 20px; }
+.presets { display: flex; gap: 5px; flex-wrap: wrap; }
+.presets button[aria-pressed="true"] { background: var(--pale); border-color: var(--green); color: var(--green); }
+.controls .check { min-height: 40px; }
+.filter-options { justify-content: space-between; align-items: center; margin-top: 6px; color: var(--muted); font-size: .83rem; }
+.advanced { margin: 3px 20px; border-top: 1px solid var(--line); padding-block: 9px; font-size: .87rem; }
+.advanced summary { cursor: pointer; font-weight: 650; color: var(--green); }
+.advanced .filters { padding: 10px 0 0; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.run-status { color: var(--muted); margin-top: 8px; font-size: .87rem; }
+.product-cell { display: flex; gap: 10px; align-items: center; }
+.thumbnail { width: 52px; height: 52px; border: 1px solid var(--line); border-radius: 8px; object-fit: contain; background: white; flex: none; }
+.discount { color: var(--green); }
+@media (max-width: 550px) {
+  .advanced .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .controls, .filter-options { gap: 7px 12px; }
+  .product-cell { min-width: 145px; }
+  .thumbnail { width: 39px; height: 39px; }
+}

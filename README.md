@@ -1,25 +1,19 @@
 # Margen Valencia
 
-Comparador para validar ofertas de compra y reventa directa en Amazon.es. La web está preparada para GitHub Pages y funciona en el navegador sin instalación ni cuentas de la aplicación.
+Comparador automático de juguetes de Carrefour, Alcampo, El Corte Inglés y Toy Planet frente a Amazon.es.
 
-## Búsqueda automática de juguetes
+## Uso
 
-GitHub Actions ejecuta el escaneo los lunes, miércoles y viernes. Busca términos de juguetes en el catálogo en línea de Carrefour para el CP 46001, confirma precio y vendedor en la ficha y busca el mismo GTIN en Amazon.es. Para LEGO también admite una coincidencia inequívoca de marca y número de modelo, indicada en pantalla. El cálculo usa el menor precio total de una oferta nueva visible en Amazon y permite ajustar comisión, costes, beneficio, margen y ROI.
+Abre el enlace privado en GitHub Pages. **Buscar ahora** lanza un escaneo a través del servicio de Render. GitHub Actions también publica resultados cifrados los lunes, miércoles y viernes. Se puede ejecutar el flujo desde GitHub con permisos de escritura si Render está fuera de servicio.
 
-La clave de ReefAPI y el código de acceso se configuran como secretos de Actions. El escáner publica solo el resultado cifrado en la rama `resultados`. El enlace privado abre estos resultados en el navegador. La comisión inicial del 15 % y los gastos de 5 € son supuestos editables, y el permiso de venta depende de cada cuenta de Seller Central. La consulta del CP 46001 corresponde a la zona de entrega en línea. El escaneo cubre una muestra rotativa de búsquedas para limitar el consumo de créditos.
+Elige **Más rentable**, **Medio** o **Menos rentable**. Los filtros rellenan automáticamente los umbrales de beneficio, margen y ROI. Los costes y las comisiones se ajustan en el desplegable. **Ver todas las comparaciones** muestra también las pérdidas. Si la tienda no devuelve el envío, se usa la reserva editable y se identifica en pantalla.
 
-## Comparaciones manuales
+## Cobertura
 
-1. Añade la oferta de un producto no perecedero o importa el CSV descargable.
-2. Introduce el GTIN de ambas fichas, el ASIN, los dos precios observados y los costes por unidad de venta.
-3. Comprueba el formato, la autorización de venta, la tienda y el stock antes de comprar.
+Carrefour y Alcampo se consultan con la zona de entrega 46001 de Valencia. El Corte Inglés y Toy Planet devuelven catálogo online español. La disponibilidad física de cada centro se verifica en la tienda. El escáner combina páginas de rebajas y páginas rotativas, da prioridad a los descuentos y reparte la revisión de fichas entre tiendas. El límite de consultas protege el saldo de ReefAPI, por lo que un escaneo cubre una muestra de los catálogos.
 
-El beneficio estimado resta al precio de venta la compra, las tarifas de Amazon y los costes adicionales. El ROI divide el beneficio entre la compra más los costes adicionales. La aplicación marca una candidata cuando los GTIN válidos coinciden, se han confirmado variante y permiso, las dos fechas son del día en Valencia y el beneficio positivo supera o iguala los filtros configurados.
+El cruce utiliza GTIN verificado o, en LEGO, coincidencia única de marca y número de modelo. Amazon.es se compara con el menor total visible en una oferta nueva. El sistema excluye precios de compra de vendedores externos en los grandes almacenes y promociones condicionadas a cantidades, vales o membresía. Consulta la rentabilidad y las restricciones para tu cuenta en Seller Central.
 
-## Datos
+## Publicación
 
-La aplicación guarda las comparaciones de cada usuaria en su navegador. Exporta el CSV para hacer una copia o llevar las comparaciones a otro dispositivo. La demo genera datos ficticios y se mantiene aparte de las comparaciones guardadas.
-
-El CSV acepta coma o punto y coma como separador, fechas ISO (AAAA-MM-DD), importes con coma o punto decimal y valores sí/no para formato y permiso. Conserva los EAN como texto para evitar que una hoja de cálculo suprima ceros de la izquierda. Los valores incluyen precios por pack, si ese es el formato de venta. Para comprobar restricciones y estimar tarifas consulta [Amazon Seller Central](https://sellercentral.amazon.es/hz/fba/profitabilitycalculator/index?lang=es_ES).
-
-La búsqueda automática usa [ReefAPI](https://reefapi.com/docs). Las restricciones y tarifas de una cuenta específica se consultan en Seller Central.
+GitHub Pages sirve la interfaz desde la rama principal. GitHub Actions usa los secretos `REEF_API_KEY` y `MARGEN_FEED_ACCESS` para escribir el resultado cifrado en la rama `resultados`. Render ejecuta `node server.mjs`, con `REEF_API_KEY` y el resumen SHA-256 de la clave de acceso en `ACCESS_SHA256`. El servidor acepta una búsqueda activa a la vez y reutiliza su resultado reciente mientras la instancia sigue operativa.

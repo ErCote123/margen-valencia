@@ -3,11 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Compara ofertas de Valencia con Amazon España y estima el margen de reventa.">
-  <title>Margen Valencia · Comparador de reventa</title>
-  <link rel="stylesheet" href="style.css">
-  <script src="app.js" defer></script>
-  <script src="automatico.js" defer></script>
+  <meta name="description" content="Busca juguetes en oferta en Valencia y estima su margen de reventa en Amazon España.">
+  <title>Margen Valencia · Comparador de juguetes</title>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="automatico.js?v=3" defer></script>
 </head>
 <body>
   <header class="top">
@@ -16,92 +15,52 @@
   <main class="shell">
     <section class="intro">
       <div>
-        <p class="eyebrow">COMPARADOR DE REVENTA</p>
-        <h1>Encuentra margen<br>en cada oferta.</h1>
-        <p class="lede">Compara productos no perecederos de grandes superficies de Valencia con Amazon España y calcula qué te queda por venta.</p>
-        <div class="actions"><a class="button primary" href="#automatico">Ver búsqueda automática ↓</a></div>
+        <h1>Juguetes con<br>margen de reventa.</h1>
+        <p class="lede">Busca descuentos en tiendas de Valencia y compara el coste de compra con el precio de Amazon.es.</p>
+        <div class="actions"><button id="run-scan" class="primary" type="button">Buscar ahora</button></div>
+        <p id="run-status" class="run-status" role="status"></p>
+        <a id="github-run" href="https://github.com/ErCote123/margen-valencia/actions/workflows/publicar.yml" target="_blank" rel="noopener" hidden>Abrir el escáner en GitHub ↗</a>
       </div>
       <aside class="guide">
         <h2>Antes de comprar</h2>
         <ol>
-          <li>Comprueba el EAN, la variante y las unidades del pack.</li>
-          <li>Comprueba el precio final y la disponibilidad para tu dirección.</li>
-          <li>Consulta las tarifas y verifica que tu cuenta puede vender ese ASIN.</li>
+          <li>Comprueba el modelo, la variante y las unidades del pack.</li>
+          <li>Revisa el coste final y la disponibilidad para tu dirección.</li>
+          <li>Verifica que tu cuenta puede vender ese ASIN.</li>
         </ol>
         <a href="https://sellercentral.amazon.es/hz/fba/profitabilitycalculator/index?lang=es_ES" target="_blank" rel="noopener noreferrer">Calculadora de Amazon ↗</a>
       </aside>
     </section>
     <section class="board auto-board" id="automatico" aria-labelledby="auto-title">
-      <div class="board-head"><div><h2 id="auto-title">Juguetes encontrados automáticamente</h2><p id="auto-status" role="status">Comprobando acceso a la búsqueda…</p></div></div>
-      <div class="filters auto-filters">
-        <label>Beneficio mín. (€)<input id="auto-min" type="number" step="0.01" value="3"></label>
-        <label>Margen mín. (%)<input id="auto-margin" type="number" step="0.1" value="10"></label>
-        <label>ROI mín. (%)<input id="auto-roi" type="number" step="0.1" value="0"></label>
-        <label>Comisión estimada (%)<input id="auto-fee" type="number" min="0" max="100" step="0.1" value="15"></label>
-        <label>Otros costes por venta (€)<input id="auto-extra" type="number" min="0" step="0.01" value="5"></label>
+      <div class="board-head"><div><h2 id="auto-title">Ofertas y comparaciones</h2><p id="auto-status" role="status">Cargando el último escaneo…</p></div></div>
+      <div class="controls">
+        <div class="presets" role="group" aria-label="Nivel de rentabilidad">
+          <button type="button" data-preset="high" aria-pressed="false">Más rentable</button>
+          <button type="button" data-preset="medium" aria-pressed="true">Medio</button>
+          <button type="button" data-preset="low" aria-pressed="false">Menos rentable</button>
+        </div>
+        <label>Tienda<select id="auto-store"><option value="">Todas las tiendas</option></select></label>
+        <label class="check"><input id="auto-discount" type="checkbox"> Solo con descuento</label>
       </div>
-      <p class="filter-help auto-help">Carrefour online para el CP 46001 de Valencia → Amazon.es. Ajusta la comisión y los costes de preparación, logística y venta. El permiso de tu cuenta se verifica en Seller Central.</p>
+      <div class="filter-options">
+        <p id="preset-description"></p>
+        <button id="show-reviewed" type="button" class="link-button" aria-pressed="false">Ver todas las comparaciones</button>
+      </div>
+      <details class="advanced">
+        <summary>Ajustar filtros y costes</summary>
+        <div class="filters auto-filters">
+          <label>Beneficio mín. (€)<input id="auto-min" type="number" step="0.01" value="3"></label>
+          <label>Margen mín. (%)<input id="auto-margin" type="number" step="0.1" value="10"></label>
+          <label>ROI mín. (%)<input id="auto-roi" type="number" step="0.1" value="0"></label>
+          <label>Comisión estimada (%)<input id="auto-fee" type="number" min="0" max="100" step="0.1" value="15"></label>
+          <label>Otros costes por venta (€)<input id="auto-extra" type="number" min="0" step="0.01" value="5"></label>
+          <label>Reserva si falta el envío de tienda (€)<input id="auto-shipping" type="number" min="0" step="0.01" value="6"></label>
+        </div>
+      </details>
+      <p class="filter-help auto-help" id="coverage">Catálogos en línea para compra en Valencia. El stock en centros físicos se comprueba por separado.</p>
       <div id="auto-results"></div>
     </section>
-    <section class="board" aria-labelledby="board-title">
-      <div class="metrics">
-        <div><span>OFERTAS REGISTRADAS</span><strong id="total">0</strong></div>
-        <div><span>CUMPLEN TUS FILTROS</span><strong class="accent" id="matches">0</strong></div>
-        <div><span>MEJOR BENEFICIO ESTIMADO</span><strong class="accent" id="best">—</strong></div>
-      </div>
-      <div class="board-head">
-        <div><h2 id="board-title">Tus comparaciones</h2><p id="feed-status">Carga manual o CSV · Precios guardados en este navegador</p></div>
-        <div class="manual-actions"><button id="add">＋ Añadir oferta</button><button id="import">Importar CSV</button><button id="export" disabled>Exportar CSV</button></div>
-      </div>
-      <div class="filters">
-        <label>Buscar<input id="search" type="search" placeholder="Producto, tienda, EAN o ASIN"></label>
-        <label>Tienda<select id="shop"><option value="">Todas las tiendas</option></select></label>
-        <label>Beneficio mín. (€)<input id="minimum" type="number" step="0.01" value="0"></label>
-        <label>ROI mín. (%)<input id="roi" type="number" step="0.1" value="0"></label>
-        <label>Orden<select id="sort"><option value="profit">Mayor beneficio</option><option value="roi">Mayor ROI</option><option value="date">Más recientes</option></select></label>
-        <label class="check filter-check"><input id="qualified" type="checkbox"> Solo candidatas</label>
-      </div>
-      <p class="filter-help">Una candidata cumple tus umbrales, tiene precios de hoy, coincidencia y permiso de venta comprobados, y beneficio positivo.</p>
-      <div id="results"></div>
-      <p id="notice" role="status" aria-live="polite"></p>
-    </section>
-    <footer><span>Beneficio estimado antes de impuestos. Introduce los importes con un criterio fiscal coherente.</span><button class="link-button" id="demo">Probar con ejemplos</button></footer>
+    <footer>Estimaciones por unidad antes de impuestos.</footer>
   </main>
-  <dialog id="offer-dialog">
-    <form id="offer-form">
-      <div class="dialog-head"><h2 id="offer-title">Añadir oferta</h2><button class="dismiss" type="button" aria-label="Cerrar">×</button></div>
-      <div class="fields">
-        <label class="wide">Producto no perecedero y formato<input name="producto" maxlength="160" placeholder="Ej. Cafetera, modelo y unidades" required></label>
-        <label>Tienda<input name="tienda" maxlength="100" list="stores" placeholder="Ej. Carrefour" required></label>
-        <datalist id="stores"><option>Carrefour</option><option>Alcampo</option><option>El Corte Inglés</option><option>MediaMarkt</option><option>Lidl</option><option>Consum</option></datalist>
-        <label>Centro o código postal<input name="zona" maxlength="100" placeholder="Ej. 46001 o Campanar" required></label>
-        <label>GTIN / EAN de la tienda<input name="ean" inputmode="numeric" maxlength="14" placeholder="Código de barras"></label>
-        <label>GTIN / EAN de Amazon<input name="ean_amazon" inputmode="numeric" maxlength="14" placeholder="Código de barras"></label>
-        <label>ASIN<input name="asin" maxlength="10" placeholder="10 caracteres" required></label>
-        <label>Enlace a la oferta de tienda<input name="url_tienda" type="url" maxlength="1000" placeholder="https://…"></label>
-        <label>Precio de tienda (€)<input name="compra" type="number" min="0.01" max="999999" step="0.01" required></label>
-        <label>Precio total en Amazon (€)<input name="venta" type="number" min="0.01" max="999999" step="0.01" required></label>
-        <label>Tarifas Amazon (€)<input name="tarifas" type="number" min="0" max="999999" step="0.01" required></label>
-        <label>Envío, embalaje y otros (€)<input name="otros" type="number" min="0" max="999999" step="0.01" required></label>
-        <label>Fecha del precio de tienda<input name="fecha_tienda" type="date" required></label>
-        <label>Fecha del precio de Amazon<input name="fecha_amazon" type="date" required></label>
-        <label class="check wide"><input name="formato" type="checkbox"> He comprobado que modelo, variante, estado y unidades son iguales.</label>
-        <label class="check wide"><input name="permiso" type="checkbox"> He comprobado que mi cuenta puede vender este ASIN.</label>
-      </div>
-      <p class="form-help">Usa costes por unidad de venta. Si incluyes la logística de Amazon en sus tarifas, evita sumarla otra vez en otros costes.</p>
-      <p id="offer-error" class="error" role="alert"></p>
-      <div class="actions dialog-actions"><button type="button" id="remove" class="danger" hidden>Eliminar</button><button class="primary" type="submit">Guardar oferta</button></div>
-    </form>
-  </dialog>
-  <dialog id="import-dialog">
-    <form id="import-form">
-      <div class="dialog-head"><h2>Importar comparaciones</h2><button class="dismiss" type="button" aria-label="Cerrar">×</button></div>
-      <p>Sube un CSV UTF‑8 con ambos precios y sus fechas. Puedes importar una copia exportada o usar la plantilla.</p>
-      <button type="button" class="link-button" id="template">Descargar plantilla CSV</button>
-      <label class="file-label">Archivo CSV<input id="csv" type="file" accept=".csv,text/csv" required></label>
-      <p id="import-error" class="error" role="alert"></p>
-      <div class="actions dialog-actions"><button class="primary" type="submit">Importar ofertas</button></div>
-    </form>
-  </dialog>
 </body>
 </html>
