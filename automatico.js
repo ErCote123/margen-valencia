@@ -2,6 +2,7 @@
 
 const $ = (id) => document.getElementById(id);
 const snapshots = "https://raw.githubusercontent.com/ErCote123/margen-valencia/resultados/ofertas.json";
+const currentSnapshot = "https://api.github.com/repos/ErCote123/margen-valencia/contents/ofertas.json?ref=resultados";
 const currency = new Intl.NumberFormat("es-ES", { style: "currency", currency: "EUR" });
 const percent = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1 });
 const presets = { high: [8, 20, 25], medium: [3, 10, 0], low: [0.01, 0, 0] };
@@ -143,9 +144,19 @@ function display(next) {
 const decode = (value) => Uint8Array.from(atob(value), (char) => char.charCodeAt(0));
 const validKey = (value) => /^[\da-f]{64}$/i.test(value ?? "");
 async function loadScheduled() {
-  const response = await fetch(snapshots + "?v=" + Math.floor(Date.now() / 120000), { cache: "no-store", credentials: "omit" });
-  if (!response.ok) throw Error();
-  const encrypted = await response.json();
+  const options = { cache: "no-store", credentials: "omit", signal: AbortSignal.timeout(10000) };
+  let encrypted;
+  try {
+    const response = await fetch(currentSnapshot, options);
+    if (!response.ok) throw Error();
+    const file = await response.json();
+    if (file.encoding !== "base64") throw Error();
+    encrypted = JSON.parse(new TextDecoder().decode(decode(file.content)));
+  } catch {
+    const response = await fetch(snapshots, { ...options, signal: AbortSignal.timeout(10000) });
+    if (!response.ok) throw Error();
+    encrypted = await response.json();
+  }
   const key = await crypto.subtle.importKey("raw",
     Uint8Array.from(access.match(/../g), (pair) => parseInt(pair, 16)), "AES-GCM", false, ["decrypt"]);
   const bytes = await crypto.subtle.decrypt({ name: "AES-GCM", iv: decode(encrypted.iv) }, key, decode(encrypted.data));
